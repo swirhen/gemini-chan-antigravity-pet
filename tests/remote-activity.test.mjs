@@ -76,9 +76,14 @@ test('antigravity adapter transitions thinking -> done -> idle in remote mode', 
     now += 2000;
     adapter.setActivitySource('remote', 'http://hol-15miko2:18765/status?2');
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(adapter.snapshot().state, 'done');
+    const doneSnap = adapter.snapshot();
+    assert.equal(doneSnap.state, 'done');
+    assert.equal(doneSnap.event, 'Stop');
+    assert.ok(doneSnap.eventId);
+    assert.ok(typeof doneSnap.hookOneShotToken === 'string' && doneSnap.hookOneShotToken.startsWith('remote-done:'));
+    assert.ok(doneSnap.bubbleEvents.some(item => item.id === 'done'));
 
-    now += 6500;
+    assert.equal(adapter.finishOneShot(doneSnap.hookOneShotToken), true);
     assert.equal(adapter.snapshot().state, 'idle');
   } finally {
     adapter.stop();

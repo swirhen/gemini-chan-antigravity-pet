@@ -68,6 +68,11 @@ export function createAntigravityAdapter(character, {
   let remoteRunning = false;
   let remoteDoneUntil = 0;
   let remoteLastActivityAt = 0;
+  let remoteEventId;
+  let remoteEventAt = 0;
+  let remoteDoneToken;
+  let remoteBubbleEvents = [];
+  let remoteTurnId;
 
   async function pollRemote() {
     if (remoteInFlight || activitySource !== 'remote') return;
@@ -78,7 +83,21 @@ export function createAntigravityAdapter(character, {
       const data = await res.json();
       if (data?.ok === true && typeof data.running === 'boolean') {
         const now = clock();
-        if (remoteRunning && !data.running) remoteDoneUntil = now + 6000;
+        if (!remoteRunning && data.running) {
+          remoteEventId = randomUUID();
+          remoteEventAt = now;
+          remoteTurnId = remoteEventId;
+          remoteDoneUntil = 0;
+          remoteDoneToken = undefined;
+          remoteBubbleEvents = [{ id: 'thinking', eventId: remoteEventId + ':start', until: now + 6000, turnId: remoteTurnId }];
+        } else if (remoteRunning && !data.running) {
+          remoteEventId = randomUUID();
+          remoteEventAt = now;
+          remoteDoneUntil = now + 6000;
+          remoteDoneToken = 'remote-done:' + remoteEventId;
+          remoteTurnId = undefined;
+          remoteBubbleEvents = [{ id: 'done', eventId: remoteEventId, until: now + 6000 }];
+        }
         remoteRunning = data.running;
         if (remoteRunning) remoteLastActivityAt = now;
       } else {
@@ -106,6 +125,11 @@ export function createAntigravityAdapter(character, {
     } else {
       remoteRunning = false;
       remoteDoneUntil = 0;
+      remoteEventId = undefined;
+      remoteEventAt = 0;
+      remoteDoneToken = undefined;
+      remoteBubbleEvents = [];
+      remoteTurnId = undefined;
     }
   }
 
@@ -135,7 +159,14 @@ export function createAntigravityAdapter(character, {
     petAction: 'petting',
     pickQuote: (id, ambient, language) => (pickers[language] ?? pickers.en)(id, ambient),
     interact() { activityAt = clock(); },
-    finishOneShot: token => hookOneShots.finish(token),
+    finishOneShot(token) {
+      if (token && token === remoteDoneToken) {
+        remoteDoneUntil = 0;
+        remoteDoneToken = undefined;
+        return true;
+      }
+      return hookOneShots.finish(token);
+    },
     coverPose() { schedulePose('idle', clock(), { covered: true }); },
     refreshQuotas() {
       writeJson(refreshFile, { id: randomUUID(), requestedAt: clock() });
@@ -185,15 +216,23 @@ export function createAntigravityAdapter(character, {
       const recovering = isRemote ? false : isWorkRecovering(hook, now);
       if (work) lastWorkAt = now;
       return {
-        state, work, hasActiveWork: Boolean((isRemote ? remoteRunning : hookWork) || work), conversationId,
+        state, work, hasActiveWork: Boolean((isRemote ? remoteRunning : hookWork) || work),
+        conversationId: isRemote ? 'remote' : conversationId,
         pose: schedulePose(state, now, { work, recovering, covered, rotation }),
-        hookOneShotToken: state === hookOneShot?.state ? hookOneShot.token : undefined,
-        errorUntil: hook?.errorUntil, resetUntil: recent?.resetUntil, event: hook?.event, eventId: hook?.eventId, activityAt: lastActivity,
-        turnId: hookWork ? hook.turnId : undefined,
-        completedTurnId: hook?.until > now ? hook.completedTurnId : undefined,
-        bubbleEvents: hook?.bubbleEvents,
-        activityHookAt: hookWork || ['done', 'proud', 'spin', 'error'].includes(hook?.state)
-          ? hook.updatedAt : undefined,
+        hookOneShotToken: isRemote
+          ? (state === 'done' && remoteDoneUntil > now ? remoteDoneToken : undefined)
+          : (state === hookOneShot?.state ? hookOneShot.token : undefined),
+        errorUntil: isRemote ? undefined : hook?.errorUntil,
+        resetUntil: recent?.resetUntil,
+        event: isRemote ? (remoteRunning ? 'PreInvocation' : remoteDoneUntil > now ? 'Stop' : undefined) : hook?.event,
+        eventId: isRemote ? remoteEventId : hook?.eventId,
+        activityAt: lastActivity,
+        turnId: isRemote ? (remoteRunning ? remoteTurnId : undefined) : (hookWork ? hook.turnId : undefined),
+        completedTurnId: isRemote ? undefined : (hook?.until > now ? hook.completedTurnId : undefined),
+        bubbleEvents: isRemote ? remoteBubbleEvents.filter(item => item.until > now) : hook?.bubbleEvents,
+        activityHookAt: isRemote
+          ? (remoteRunning || remoteDoneUntil > now ? remoteEventAt : undefined)
+          : (hookWork || ['done', 'proud', 'spin', 'error'].includes(hook?.state) ? hook.updatedAt : undefined),
         context: showContext ? context : null,
         quota, primaryPool, quotaLow, quotaTier, recovering,
         duetChildConversation: hook?.mainConversation === false,
