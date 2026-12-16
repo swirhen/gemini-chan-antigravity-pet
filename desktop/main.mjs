@@ -39,6 +39,7 @@ const localFile = path => fileURLToPath(new URL(path, import.meta.url));
 const log = createLogger(join(dirname(unifiedConfigPath), 'desktop.log'));
 const mac = process.platform === 'darwin';
 const win = process.platform === 'win32';
+if (win) app.setAppUserModelId('com.gemini-chan.desktop');
 const x11 = process.platform === 'linux';
 const shapedInput = usesWindowShape(process.platform, process.env);
 const isWindowVisible = window => !window.isDestroyed() && window.isVisible();
