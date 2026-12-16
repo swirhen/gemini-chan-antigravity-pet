@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { createPoseScheduler, isWorkRecovering, isWorkPhase, leasedWork, workRotation } from '../../scripts/pose-scheduler.mjs';
 import { createContextEngine } from '../../scripts/context-engine.mjs';
 import {
-  contextSnapshotPath, customQuotesPath, hookStatePath, isConversationId, quotaRefreshPath, quotaSnapshotPath,
+  contextSnapshotPath, customQuotesPath, defaultRemoteActivityUrl, hookStatePath, isConversationId, quotaRefreshPath, quotaSnapshotPath,
   readActiveConversation, readContextSnapshot, readConversationAppData, readHookState, readJson, readParallelDuet, writeJson
 } from '../../scripts/runtime-paths.mjs';
 import { createHookOneShots, createIdleCycle } from '../../sidecars/gemini_chan/idle.mjs';
@@ -29,7 +29,9 @@ export function createAntigravityAdapter(character, {
   stateFile = hookStatePath, quotaFile = quotaSnapshotPath, refreshFile = quotaRefreshPath,
   clock = Date.now, random = Math.random, activeConversationFile = join(dirname(stateFile), 'active-conversation.json'),
   contextFile = contextSnapshotPath,
-  readContext
+  readContext,
+  fetchImpl = globalThis.fetch,
+  remotePollMs = 1500
 } = {}) {
   const contextEngine = createContextEngine({ clock });
 
@@ -59,6 +61,53 @@ export function createAntigravityAdapter(character, {
   let activityAt = clock();
   let lastWorkAt = 0;
   let quotaBaseline;
+  let activitySource = 'local';
+  let remoteUrl = defaultRemoteActivityUrl;
+  let remoteTimer = null;
+  let remoteInFlight = false;
+  let remoteRunning = false;
+  let remoteDoneUntil = 0;
+  let remoteLastActivityAt = 0;
+
+  async function pollRemote() {
+    if (remoteInFlight || activitySource !== 'remote') return;
+    remoteInFlight = true;
+    try {
+      const res = await fetchImpl(remoteUrl, { signal: AbortSignal.timeout(2000) });
+      if (!res?.ok) throw new Error(`HTTP ${res?.status}`);
+      const data = await res.json();
+      if (data?.ok === true && typeof data.running === 'boolean') {
+        const now = clock();
+        if (remoteRunning && !data.running) remoteDoneUntil = now + 6000;
+        remoteRunning = data.running;
+        if (remoteRunning) remoteLastActivityAt = now;
+      } else {
+        remoteRunning = false;
+      }
+    } catch {
+      remoteRunning = false;
+    } finally {
+      remoteInFlight = false;
+    }
+  }
+
+  function setActivitySource(mode, url) {
+    const nextMode = mode === 'remote' ? 'remote' : 'local';
+    const nextUrl = typeof url === 'string' && url.trim() ? url.trim() : defaultRemoteActivityUrl;
+    if (activitySource === nextMode && remoteUrl === nextUrl && (nextMode === 'local' || remoteTimer)) return;
+    activitySource = nextMode;
+    remoteUrl = nextUrl;
+    clearInterval(remoteTimer);
+    remoteTimer = null;
+    if (activitySource === 'remote') {
+      void pollRemote();
+      remoteTimer = setInterval(() => void pollRemote(), remotePollMs);
+      remoteTimer.unref?.();
+    } else {
+      remoteRunning = false;
+      remoteDoneUntil = 0;
+    }
+  }
 
   let rotation;
   let pickers;
@@ -78,6 +127,11 @@ export function createAntigravityAdapter(character, {
     followLabel: 'Auto · Follow Antigravity',
     idleAction: 'idle',
     setActions, setCharacter,
+    setActivitySource,
+    stop() {
+      clearInterval(remoteTimer);
+      remoteTimer = null;
+    },
     petAction: 'petting',
     pickQuote: (id, ambient, language) => (pickers[language] ?? pickers.en)(id, ambient),
     interact() { activityAt = clock(); },
@@ -96,11 +150,12 @@ export function createAntigravityAdapter(character, {
         lastWorkAt = 0;
         schedulePose = createPoseScheduler();
       }
-      const context = showContext || resolvePack ? contextFor(hook, now) : null;
+      const isRemote = activitySource === 'remote';
+      const context = !isRemote && (showContext || resolvePack) ? contextFor(hook, now) : null;
       const pack = resolvePack?.(context, hook, conversationId);
       if (pack && pack !== character) setCharacter(pack);
-      const hookWork = leasedWork(hook, now);
-      const hookOneShot = hookOneShots.resolve(hook, now);
+      const hookWork = isRemote ? null : leasedWork(hook, now);
+      const hookOneShot = isRemote ? null : hookOneShots.resolve(hook, now);
       const status = readJson(quotaFile);
       const recent = now - status?.updatedAt < 15_000 ? status : null;
       const quota = freshQuota(status?.quota, status?.quotaUpdatedAt, now);
@@ -108,11 +163,17 @@ export function createAntigravityAdapter(character, {
       const primaryPool = quotaPool(quota, quotaSelection);
       const step = trackQuotaStep(quotaBaseline, primaryPool);
       quotaBaseline = step.baseline;
-      const globalBusy = foreground === undefined && recent?.activeCount > 0;
-      const lastActivity = Math.max(activityAt, lastWorkAt, hook?.updatedAt || 0,
-        foreground === undefined ? recent?.lastBusy || 0 : 0);
+      const globalBusy = !isRemote && foreground === undefined && recent?.activeCount > 0;
+      const lastActivity = isRemote
+        ? Math.max(activityAt, lastWorkAt, remoteLastActivityAt)
+        : Math.max(activityAt, lastWorkAt, hook?.updatedAt || 0,
+            foreground === undefined ? recent?.lastBusy || 0 : 0);
       let state;
-      if (hook?.errorUntil > now) state = 'error';
+      if (isRemote) {
+        if (remoteRunning) state = 'thinking';
+        else if (remoteDoneUntil > now) state = 'done';
+        else state = idleState(now, lastActivity, ambientChatter, { quotaTier });
+      } else if (hook?.errorUntil > now) state = 'error';
       else if (hookOneShot) state = hookOneShot.state;
       else if (recent?.resetUntil > now) state = 'reset_hype';
       else if (hookWork) state = hookWork;
@@ -121,10 +182,10 @@ export function createAntigravityAdapter(character, {
         state = idleState(now, lastActivity, ambientChatter, { quotaTier });
       }
       const work = isWorkPhase(state) ? state : null;
-      const recovering = isWorkRecovering(hook, now);
+      const recovering = isRemote ? false : isWorkRecovering(hook, now);
       if (work) lastWorkAt = now;
       return {
-        state, work, hasActiveWork: Boolean(hookWork || work), conversationId,
+        state, work, hasActiveWork: Boolean((isRemote ? remoteRunning : hookWork) || work), conversationId,
         pose: schedulePose(state, now, { work, recovering, covered, rotation }),
         hookOneShotToken: state === hookOneShot?.state ? hookOneShot.token : undefined,
         errorUntil: hook?.errorUntil, resetUntil: recent?.resetUntil, event: hook?.event, eventId: hook?.eventId, activityAt: lastActivity,

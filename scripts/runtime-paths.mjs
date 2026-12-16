@@ -125,6 +125,7 @@ export const desktopScales = [0.6, 0.8, 1, 1.2, 1.4];
 export const desktopPositionKeys = {
   character: 'characterPosition', quota: 'quotaRingPosition', context: 'contextRingPosition'
 };
+export const defaultRemoteActivityUrl = 'http://hol-15miko2:18765/status';
 const positionKeys = Object.values(desktopPositionKeys);
 const isPoint = point => Boolean(point && Number.isSafeInteger(point.x) && Number.isSafeInteger(point.y));
 const positions = Object.fromEntries(positionKeys.map(key => [key, null]));
@@ -166,7 +167,9 @@ const validators = {
   weeklyQuotaSegmentMode: isWeeklyQuotaSegmentMode,
   weeklyQuotaDays: Array.isArray,
   weeklyQuotaSegments: Number.isInteger,
-  weeklyQuotaSegmentsEnabled: value => typeof value === 'boolean'
+  weeklyQuotaSegmentsEnabled: value => typeof value === 'boolean',
+  activitySource: value => value === 'local' || value === 'remote',
+  remoteActivityUrl: value => typeof value === 'string' && /^https?:\/\/.+/.test(value.trim())
 };
 const lockWait = new Int32Array(new SharedArrayBuffer(4));
 
@@ -273,6 +276,8 @@ function normalizeConfig(data) {
     weeklyQuotaSegmentMode: normalizeWeeklyQuotaSegmentMode(data ?? weeklyQuotaDefaults),
     weeklyQuotaDays: normalizeWeeklyQuotaDays(data?.weeklyQuotaDays ?? weeklyQuotaDefaults.weeklyQuotaDays),
     weeklyQuotaSegments: normalizeWeeklyQuotaSegments(data?.weeklyQuotaSegments ?? weeklyQuotaDefaults.weeklyQuotaSegments),
+    activitySource: validators.activitySource(data?.activitySource) ? data.activitySource : 'local',
+    remoteActivityUrl: validators.remoteActivityUrl(data?.remoteActivityUrl) ? data.remoteActivityUrl.trim() : defaultRemoteActivityUrl,
     revision: Number.isSafeInteger(data?.revision) && data.revision > 0 ? data.revision : 1
   };
 }

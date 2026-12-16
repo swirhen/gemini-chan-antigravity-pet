@@ -84,6 +84,7 @@ async function start() {
   const combinedDuets = discoverDuetVideos({ target: 'desktop' }).urls;
   let assets = character;
   const source = createAntigravityAdapter(character);
+  source.setActivitySource(presentation.activitySource, presentation.remoteActivityUrl);
   const quotaPoller = createDesktopQuotaPoller();
   let actions = new Map([...character.actions, ...character.variants].map(action => [action.id, action]));
   const actionIds = new Set(actions.keys());
@@ -608,6 +609,9 @@ async function start() {
     settings.showBubble = presentation.showBubble;
     settings.quietBubbles = presentation.quietBubbles;
     quotaSelection = presentation.quotaSelection;
+    if (previous.activitySource !== presentation.activitySource || previous.remoteActivityUrl !== presentation.remoteActivityUrl) {
+      source.setActivitySource(presentation.activitySource, presentation.remoteActivityUrl);
+    }
   }
 
   function syncToy() {
@@ -954,6 +958,13 @@ async function start() {
       })),
       shared(mac ? 'Show Dock Icon' : 'Show Taskbar Icon', 'showDockIcon'),
       shared('Auto-Start with Antigravity', 'autoStartDesktop'),
+      { label: label('Activity Source'), submenu: [
+        ['Local (Antigravity)', 'local'],
+        ['Remote (hol-15miko2)', 'remote']
+      ].map(([text, mode]) => ({
+        label: label(text), type: 'radio', checked: prefs.activitySource === mode,
+        click: () => changePresentation('activitySource', mode)
+      })) },
       { label: label('Quota Ring'), submenu: quotaEntries.map(({ id, name }) => ({
         label: quotaName(language, name), type: 'radio', checked: prefs.quotaSelection === id,
         click: () => changePresentation('quotaSelection', id)
@@ -1246,10 +1257,13 @@ async function start() {
   };
   app.on('activate', restore);
   app.on('second-instance', restore);
-  const stopWatchdog = watchDesktopParent(process.env.GEMINI_CHAN_HOST_PID, () => app.quit(), { hostPath: desktopHostPath });
+  const stopWatchdog = watchDesktopParent(process.env.GEMINI_CHAN_HOST_PID, () => {
+    if (readUnifiedConfig().activitySource !== 'remote') app.quit();
+  }, { hostPath: desktopHostPath });
   app.on('before-quit', () => {
     exiting = true;
     globalShortcut.unregisterAll();
+    source.stop?.();
     clearInterval(updateTimer);
     clearInterval(inputTimer);
     clearTimeout(dockHideTimer);
