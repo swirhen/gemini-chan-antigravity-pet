@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   claimRoutineGreeting, clearAutoStartDismissed, desktopHostPath, desktopMask, desktopPidPath, desktopPositionKeys, desktopQuitPath, desktopScales, desktopToyPath,
-  markAutoStartDismissed, unifiedConfigPath, readJson, readUnifiedConfig, resetDesktopPositions, setUnifiedConfig, watchUnifiedConfig, writeJson
+  markAutoStartDismissed, unifiedConfigPath, readJson, readUnifiedConfig, resetDesktopPositions, setUnifiedConfig, toggleDesktopMask, watchUnifiedConfig, writeJson
 } from '../scripts/runtime-paths.mjs';
 import { clearDesktopRecord, currentDesktopHost, desktopHeartbeatIntervalMs, sameDesktopInstance, watchDesktopParent } from '../scripts/desktop-pet.mjs';
 import { createCompactionTracker } from '../scripts/context-engine.mjs';
@@ -69,6 +69,11 @@ else {
 
 async function start() {
   let presentation = readUnifiedConfig();
+  if (!desktopMask(presentation) && process.argv.includes('--show')) {
+    toggleDesktopMask();
+    if (!desktopMask(readUnifiedConfig())) setUnifiedConfig({ showPet: true });
+    presentation = readUnifiedConfig();
+  }
   if (!desktopMask(presentation)) {
     app.quit();
     return;

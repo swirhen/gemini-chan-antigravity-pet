@@ -49,15 +49,22 @@ const icoPath = join(runtimeRoot, 'gemini-chan.ico');
 writeFileSync(icoPath, pngToIco(readFileSync(logoPath)));
 
 const psScript = `
-$lnkPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'Gemini-chan.lnk'
+$targets = @(
+  (Join-Path ([Environment]::GetFolderPath('Programs')) 'Gemini-chan.lnk')
+)
+$pinned = Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\Gemini-chan.lnk'
+if (Test-Path $pinned) { $targets += $pinned }
+
 $ws = New-Object -ComObject WScript.Shell
-$s = $ws.CreateShortcut($lnkPath)
-$s.TargetPath = '${electronExe.replace(/'/g, "''")}'
-$s.Arguments = '"${desktopDir.replace(/'/g, "''")}"'
-$s.WorkingDirectory = '${pluginDir.replace(/'/g, "''")}'
-$s.IconLocation = '${icoPath.replace(/'/g, "''")},0'
-$s.Description = 'Gemini-chan Desktop Pet'
-$s.Save()
+foreach ($lnkPath in $targets) {
+  $s = $ws.CreateShortcut($lnkPath)
+  $s.TargetPath = '${electronExe.replace(/'/g, "''")}'
+  $s.Arguments = '"${desktopDir.replace(/'/g, "''")}" --show'
+  $s.WorkingDirectory = '${pluginDir.replace(/'/g, "''")}'
+  $s.IconLocation = '${icoPath.replace(/'/g, "''")},0'
+  $s.Description = 'Gemini-chan Desktop Pet'
+  $s.Save()
+}
 
 Add-Type -TypeDefinition @"
 using System;
@@ -133,12 +140,14 @@ public static class ShortcutAppId {
 }
 "@
 
-$actualId = [ShortcutAppId]::SetAndVerify($lnkPath, '${APP_USER_MODEL_ID}')
-if ($actualId -ne '${APP_USER_MODEL_ID}') {
-  throw "AppUserModelID mismatch: $actualId"
+foreach ($lnkPath in $targets) {
+  $actualId = [ShortcutAppId]::SetAndVerify($lnkPath, '${APP_USER_MODEL_ID}')
+  if ($actualId -ne '${APP_USER_MODEL_ID}') {
+    throw "AppUserModelID mismatch: $actualId"
+  }
+  Write-Output "AppUserModelID: $actualId"
+  Write-Output "Shortcut: $lnkPath"
 }
-Write-Output "AppUserModelID: $actualId"
-Write-Output "Shortcut: $lnkPath"
 `;
 
 const output = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psScript], {
