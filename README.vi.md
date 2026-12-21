@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="Gemini-chan" width="104" />
 </p>
 
-<h1 align="center">Gemini-chan cho Google Antigravity</h1>
+<h1 align="center">Gemini-chan &amp; Claude-chan cho Google Antigravity</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-7964bd?style=flat-square" alt="Giấy phép mã nguồn MIT" /></a>
@@ -12,15 +12,19 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>Tiếng Việt</strong>
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <strong>Tiếng Việt</strong>
 </p>
 
 <p align="center">
-  Đổi từ Gemini sang Claude giữa chừng và xem Gemini-chan bàn giao công việc cho Claude-chan.
+  Chọn Gemini-chan hoặc Claude-chan trên thanh bên hoặc màn hình desktop.<br />Ở chế độ Auto, khi bạn đổi mô hình giữa chừng, cả hai sẽ đập tay và bàn giao công việc.
 </p>
 
 <p align="center">
-  <img src="docs/images/gemini-chan-preview.gif" width="640" alt="Gemini-chan trên thanh bên Antigravity và nổi trên màn hình desktop, hiển thị đồng hồ hạn mức trực tiếp, tương tác xoa đầu và các biểu cảm hoạt hình" />
+  <a href="https://x.com/OrangeOrcaDraws/status/2133926590837092696"><img src="docs/images/x-demo-54s.webp" width="880" alt="Video đầy đủ về Gemini-chan và Claude-chan trên thanh bên và màn hình desktop" /></a>
+</p>
+
+<p align="center">
+  <a href="https://x.com/OrangeOrcaDraws/status/2133926590837092696">Xem video có âm thanh trên X (54 giây)</a> · <a href="https://github.com/OrangeOrcaDraws/gemini-chan-antigravity-pet/releases/tag/v2.0.0">Tải v2.0.0</a>
 </p>
 
 ## Điểm nổi bật
@@ -29,7 +33,7 @@
 - **Hai nhân vật, 37 hành động.** Trong **Actions → Character** hoặc **Character** trên menu chuột phải của thú cưng, chọn **Auto** để nhân vật thay đổi theo mô hình của cuộc trò chuyện hiện tại, hoặc chọn cố định Gemini-chan hay Claude-chan. Mỗi nhân vật có lời thoại và trang phục riêng. Claude-chan dùng 14 hoạt ảnh chính cho 37 hành động.
 - **Cảnh tương tác.** Hai nhân vật có thể đập tay khi bạn đổi mô hình, bàn giao công việc khi hết hạn mức hoặc cùng xuất hiện khi Gemini và Claude làm việc song song trong hai cuộc trò chuyện.
 - **Bốn bảng màu.** Vào **Settings → Sidebar → Color Theme** để chọn **Google** (mặc định), **Native**, **Aurora** hoặc **Sakura**. Thanh bên tự chuyển sáng hoặc tối theo ứng dụng.
-- **API-equivalent value.** Xem chi phí ước tính và số tiền tiết kiệm nhờ bộ nhớ đệm cho cuộc trò chuyện và chu kỳ hiện tại. Nhấp vào nhãn chu kỳ để chuyển giữa **Weekly** và **5h**.
+- **API-equivalent value.** Chọn **Auto**, **Gemini** hoặc **Claude/GPT** độc lập với vòng hạn mức. Xem chi phí ước tính và số tiền tiết kiệm nhờ bộ nhớ đệm cho cuộc trò chuyện và chu kỳ hiện tại. Nhấp vào nhãn chu kỳ để chuyển giữa **Weekly** và **5h**.
 - **Bộ đôi vòng tròn Hạn mức Mô hình (Quota) & Ngữ cảnh (CTX) thời gian thực.** Theo dõi hạn mức tuần & 5 giờ của nhóm mô hình Gemini cũng như Claude/GPT song song với mức sử dụng ngữ cảnh theo từng cuộc trò chuyện (`đã dùng / giới hạn` & tỷ lệ trúng bộ nhớ đệm cache) mà không tiêu tốn một token nào. Nhấp vào bất kỳ dòng hạn mức nào trong thanh bên để gắn vào vòng Quota trên màn hình, và nhấp vào từng vòng tròn để bật/tắt thẻ chi tiết.
 - **Chia vạch hạn mức tuần và ngưỡng an toàn trong ngày.** Trong thanh bên **Settings → General → Weekly quota segments**, bạn có thể chọn **Weekly days**, **Custom segments**, hoặc **Off**. Chế độ `Weekly days` mặc định chọn đủ 7 ngày trong tuần; hãy bật/tắt những ngày bạn thực sự làm việc để thanh đo và vòng tròn Weekly chia đúng số vạch tương ứng. Vạch mốc hiển thị phần hạn mức nên giữ lại cho những ngày làm việc còn lại trước kỳ làm mới (ngày reset vẫn được tính nếu giờ reset rơi vào 06:00 sáng trở đi theo giờ địa phương). Nhãn **Today** hoặc **Over** sẽ xuất hiện khi mức còn lại chênh lệch ít nhất 5 điểm phần trăm so với ngưỡng chuẩn. `Custom segments` cho phép chia tùy ý từ 2–20 phần.
 - **Chế độ hiển thị linh hoạt (bao gồm chế độ chỉ hiện vòng tròn).** Bật/tắt độc lập **Show Pet**, **Show Quota Ring** và **Show Context Ring**. Kéo thả riêng từng vòng Quota và Context đi bất cứ đâu trên màn hình. Bạn có thể ẩn nhân vật để chỉ giữ lại hai vòng đồng hồ gọn gàng, hoặc ẩn vòng tròn để chỉ giữ lại nhân vật.

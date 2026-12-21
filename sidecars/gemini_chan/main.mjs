@@ -16,10 +16,10 @@ import { SidecarApp, Response } from 'sidecar_sdk';
 import { findAppDataDirs, findHostAppDataDir, modelSlug } from '../../scripts/context-engine.mjs';
 import { createCycleApiValueReader, matchesPoolFamily } from '../../scripts/api-value.mjs';
 import {
-  claimAutoStartAttempt, claimRoutineGreeting, clearAutoStartDismissed, countRunningHookSessions, customQuotesPath, hookStatePath, quotaRefreshPath, quotaSnapshotPath,
+  claimAutoStartAttempt, claimRoutineGreeting, clearAutoStartDismissed, countRunningHookSessions, customQuotesPath, detectHostElementPalette, hookStatePath, quotaRefreshPath, quotaSnapshotPath,
   isConversationId, desktopMask, desktopRuntimeDir, desktopToyPath, displayKeys,
   readActiveConversation, readContextSnapshot, readHookState, readParallelDuet, readUnifiedConfig, recordDesktopHost, reportVisibleConversation,
-  readJson, readRegularText, setUnifiedConfig, settingsPath, toggleDesktopMask, withFileLock, writeAtomic, writeContextSnapshot, writeJson
+  readJson, readRegularText, setUnifiedConfig, settingsPath, sidecarPosePath, toggleDesktopMask, withFileLock, writeAtomic, writeContextSnapshot, writeJson
 } from '../../scripts/runtime-paths.mjs';
 import { createContextSource } from './context.mjs';
 import { createConversationBubbles, createPetPokes, createSleepTaps, isPetting, isWorking } from './interactions.mjs';
@@ -75,6 +75,8 @@ function resolveAssets(characterId, selection, routine) {
 }
 
 let schedulePose = createPoseScheduler();
+let lastPublishedPose = '';
+let lastPublishedPoseAt = 0;
 function assetsFor(characterId, selection, routine = evaluateRoutine()) {
   const id = resolveActiveSkinId(selection, routine, skinPacks.get(characterId));
   if (assets?.characterId !== characterId || assets.activeSkinId !== id) {
@@ -438,6 +440,12 @@ function snapshot(data, now = Date.now(), announceEvents = true, context) {
     sleepTaps.reset();
     if (bubbles.notice?.dream) bubbles.notice = undefined;
   }
+  const poseKey = `${characterId}|${state}`;
+  if (poseKey !== lastPublishedPose || now - lastPublishedPoseAt >= 8000) {
+    lastPublishedPose = poseKey;
+    lastPublishedPoseAt = now;
+    try { writeJson(sidecarPosePath, { characterId, actionId: state, at: now }); } catch {}
+  }
   return {
     state, work, pinned, petCount, sleepyTapCount, settings, activeCount,
     action: activeAssets.byId.get(state) ?? activeAssets.byId.get('idle'),
@@ -450,7 +458,7 @@ function snapshot(data, now = Date.now(), announceEvents = true, context) {
     exhaustedDuetFamilies: exhaustedQuotaFamilies(currentQuota, now),
     fallbackFrame: activeAssets.fallbackFrame, conversationId: conversation, noticeStream,
     notice: bubbles.notice?.expiresAt > now ? bubbles.notice : null,
-    language, display: presentation, completion, showContext: presentation.showSidecarContextCard,
+    language, display: presentation, hostPalette: detectHostElementPalette(), completion, showContext: presentation.showSidecarContextCard,
     update: updates.available(presentation.checkUpdates),
     context,
     apiValue, activeProvider,

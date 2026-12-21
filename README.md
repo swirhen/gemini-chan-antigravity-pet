@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="Gemini-chan" width="104" />
 </p>
 
-<h1 align="center">Gemini-chan for Google Antigravity</h1>
+<h1 align="center">Gemini-chan &amp; Claude-chan for Google Antigravity</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code-MIT-7964bd?style=flat-square" alt="Code license MIT" /></a>
@@ -12,15 +12,19 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
 <p align="center">
-  Switch from Gemini to Claude mid-task and watch Gemini-chan hand the job to Claude-chan.
+  Keep Gemini-chan or Claude-chan in your sidebar or on your desktop.<br />In Auto mode, switch models mid-task and watch them high-five as they hand off the work.
 </p>
 
 <p align="center">
-  <img src="docs/images/gemini-chan-preview.gif" width="640" alt="Gemini-chan in the Antigravity sidebar and on the desktop, showing live usage meters, headpats, and animated reactions" />
+  <a href="https://x.com/OrangeOrcaDraws/status/2133926590837092696"><img src="docs/images/x-demo-54s.webp" width="880" alt="Full Antigravity demo showing Gemini-chan and Claude-chan in the sidebar and on the desktop" /></a>
+</p>
+
+<p align="center">
+  <a href="https://x.com/OrangeOrcaDraws/status/2133926590837092696">Watch with sound on X (54s)</a> · <a href="https://github.com/OrangeOrcaDraws/gemini-chan-antigravity-pet/releases/tag/v2.0.0">Download v2.0.0</a>
 </p>
 
 ## Highlights
@@ -29,7 +33,7 @@
 - **Two companions, 37 actions.** In **Actions → Character** or the desktop right-click menu under **Character**, choose **Auto** to follow the model in your current conversation, or keep Gemini-chan or Claude-chan on screen. Each has her own lines and outfits. Claude-chan uses 14 core animations across the 37 actions.
 - **Shared scenes.** Watch for a high five when you switch models, a handoff when a quota runs out, or a joint scene when Gemini and Claude work in separate conversations at the same time.
 - **Four sidebar palettes.** Choose **Google** (default), **Native**, **Aurora**, or **Sakura** under **Settings → Sidebar → Color Theme**. The sidebar follows the host’s light or dark mode.
-- **API-equivalent value.** See estimated cost and cache savings for this conversation and the current quota cycle. Click the period label to switch between **Weekly** and **5h**.
+- **API-equivalent value.** Choose **Auto**, **Gemini**, or **Claude/GPT** independently of the quota ring. See estimated cost and cache savings for this conversation and the current quota cycle. Click the period label to switch between **Weekly** and **5h**.
 - **Live Model Quota & Context (CTX) dual rings.** Tracks your native Gemini and Claude/GPT weekly & 5-hour quotas alongside live per-conversation context usage (`used / limit` & cache hit rate) with zero token cost. Click any quota row in the sidebar to bind the desktop Quota ring, and click either desktop ring to toggle its detail card.
 - **Weekly quota segments and today’s floor.** In sidebar **Settings → General → Weekly quota segments**, choose **Weekly days**, **Custom segments**, or **Off**. Weekly days starts with all seven days selected. Toggle the days you use, and the bars and desktop Weekly ring will show one segment per selected day. The marker shows what to keep for the selected days still ahead. The reset day counts when the reset is at 6 a.m. or later in your local time. **Today** or **Over** appears when you are at least five percentage points from the floor. Custom segments lets you set 2–20 divisions.
 - **Flexible display modes (including rings-only mode).** Independently toggle **Show Pet**, **Show Quota Ring**, and **Show Context Ring**. Drag the Quota and Context rings independently anywhere on the desktop. Hide the character to keep both rings visible, or hide the rings to keep only the character.
