@@ -63,6 +63,7 @@ export function createAntigravityAdapter(character, {
   let quotaBaseline;
   let activitySource = 'local';
   let remoteUrl = defaultRemoteActivityUrl;
+  let remotePaused = false;
   let remoteTimer = null;
   let remoteInFlight = false;
   let remoteRunning = false;
@@ -110,19 +111,24 @@ export function createAntigravityAdapter(character, {
     }
   }
 
-  function setActivitySource(mode, url) {
-    const nextMode = mode === 'remote' ? 'remote' : 'local';
-    const nextUrl = typeof url === 'string' && url.trim() ? url.trim() : defaultRemoteActivityUrl;
-    if (activitySource === nextMode && remoteUrl === nextUrl && (nextMode === 'local' || remoteTimer)) return;
-    activitySource = nextMode;
-    remoteUrl = nextUrl;
+  function syncRemoteTimer() {
     clearInterval(remoteTimer);
     remoteTimer = null;
-    if (activitySource === 'remote') {
+    if (activitySource === 'remote' && !remotePaused) {
       void pollRemote();
       remoteTimer = setInterval(() => void pollRemote(), remotePollMs);
       remoteTimer.unref?.();
-    } else {
+    }
+  }
+
+  function setActivitySource(mode, url) {
+    const nextMode = mode === 'remote' ? 'remote' : 'local';
+    const nextUrl = typeof url === 'string' && url.trim() ? url.trim() : defaultRemoteActivityUrl;
+    if (activitySource === nextMode && remoteUrl === nextUrl && (nextMode === 'local' || remotePaused || remoteTimer)) return;
+    activitySource = nextMode;
+    remoteUrl = nextUrl;
+    syncRemoteTimer();
+    if (activitySource === 'local') {
       remoteRunning = false;
       remoteDoneUntil = 0;
       remoteEventId = undefined;
@@ -154,6 +160,12 @@ export function createAntigravityAdapter(character, {
     idleAction: 'idle',
     setActions, setCharacter,
     setActivitySource,
+    setPaused(paused) {
+      const next = Boolean(paused);
+      if (remotePaused === next) return;
+      remotePaused = next;
+      syncRemoteTimer();
+    },
     stop() {
       clearInterval(remoteTimer);
       remoteTimer = null;
@@ -185,7 +197,7 @@ export function createAntigravityAdapter(character, {
       }
       const isRemote = activitySource === 'remote';
       const context = !isRemote && (showContext || resolvePack) ? contextFor(hook, now) : null;
-      const pack = resolvePack?.(context, hook, conversationId);
+      const pack = resolvePack?.(context, isRemote ? null : hook, isRemote ? 'remote' : conversationId);
       if (pack && pack !== character) setCharacter(pack);
       const hookWork = isRemote ? null : leasedWork(hook, now);
       const hookOneShot = isRemote ? null : hookOneShots.resolve(hook, now);
@@ -248,10 +260,10 @@ export function createAntigravityAdapter(character, {
           : (hookWork || ['done', 'proud', 'spin', 'error'].includes(hook?.state) ? hook.updatedAt : undefined),
         context: showContext ? context : null,
         quota, primaryPool, quotaLow, quotaTier, recovering,
-        duetChildConversation: hook?.mainConversation === false,
-        parallelDuet: readParallelDuet(conversationId, now, stateFile),
-        duetInferredConversation: foreground === undefined,
-        duetInferredWork: foreground === undefined && hook?.mainConversation === true && Boolean(hookWork),
+        duetChildConversation: isRemote ? false : hook?.mainConversation === false,
+        parallelDuet: isRemote ? null : readParallelDuet(conversationId, now, stateFile),
+        duetInferredConversation: isRemote ? false : foreground === undefined,
+        duetInferredWork: isRemote ? false : (foreground === undefined && hook?.mainConversation === true && Boolean(hookWork)),
         exhaustedDuetFamilies: exhaustedQuotaFamilies(quota, now),
         quotaAlert: quotaLow ? step.alert : undefined
       };

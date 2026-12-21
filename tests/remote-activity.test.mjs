@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -85,6 +85,126 @@ test('antigravity adapter transitions thinking -> done -> idle in remote mode', 
 
     assert.equal(adapter.finishOneShot(doneSnap.hookOneShotToken), true);
     assert.equal(adapter.snapshot().state, 'idle');
+  } finally {
+    adapter.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('remote mode ignores local hook, parallel duet, and sidecar poseFile', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gemini-chan-remote-iso-'));
+  const now = 2_000_000;
+  const stateFile = join(dir, 'state.json');
+  const poseFile = join(dir, 'sidecar-pose.json');
+  writeFileSync(stateFile, JSON.stringify({
+    latestConversationId: 'conv-local',
+    sessions: {
+      'conv-local': {
+        conversationId: 'conv-local',
+        event: 'PreToolUse',
+        state: 'coding',
+        tool: 'edit_file',
+        mainConversation: false,
+        updatedAt: now
+      }
+    },
+    parallelDuet: { active: true, startedAt: now, until: now + 60_000 }
+  }));
+  writeFileSync(poseFile, JSON.stringify({
+    actionId: 'coding',
+    characterId: 'gemini',
+    at: now
+  }));
+  const character = {
+    characterId: 'gemini',
+    actions: [
+      { id: 'idle', group: 'vibe' },
+      { id: 'thinking', group: 'work' },
+      { id: 'coding', group: 'work' },
+      { id: 'done', group: 'reaction', oneShot: true }
+    ],
+    quotes: { idle: ['...'], thinking: ['...'], coding: ['...'], done: ['...'] }
+  };
+  const adapter = createAntigravityAdapter(character, {
+    stateFile,
+    poseFile,
+    quotaFile: join(dir, 'quota.json'),
+    refreshFile: join(dir, 'refresh.json'),
+    contextFile: join(dir, 'context.json'),
+    readContext: () => null,
+    clock: () => now,
+    remotePollMs: 60_000,
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({ ok: true, running: false, runningCount: 0, updatedAt: now })
+    })
+  });
+  let receivedArgs;
+  try {
+    adapter.setActivitySource('remote', 'http://hol-15miko2:18765/status');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    const snap = adapter.snapshot(false, 'gemini:5h', true, false, (...args) => {
+      receivedArgs = args;
+      return character;
+    });
+    assert.deepEqual(receivedArgs, [null, null, 'remote']);
+    assert.equal(snap.conversationId, 'remote');
+    assert.equal(snap.pose, 'idle');
+    assert.equal(snap.duetChildConversation, false);
+    assert.equal(snap.parallelDuet, null);
+    assert.equal(snap.duetInferredConversation, false);
+    assert.equal(snap.duetInferredWork, false);
+  } finally {
+    adapter.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('setPaused stops remote polling while paused and resumes on unpause', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gemini-chan-remote-pause-'));
+  const now = 3_000_000;
+  let calls = 0;
+  let running = false;
+  const character = {
+    actions: [
+      { id: 'idle', group: 'vibe' },
+      { id: 'thinking', group: 'work' },
+      { id: 'done', group: 'reaction', oneShot: true }
+    ],
+    quotes: { idle: ['...'], thinking: ['...'], done: ['...'] }
+  };
+  const adapter = createAntigravityAdapter(character, {
+    stateFile: join(dir, 'state.json'),
+    quotaFile: join(dir, 'quota.json'),
+    refreshFile: join(dir, 'refresh.json'),
+    contextFile: join(dir, 'context.json'),
+    readContext: () => null,
+    clock: () => now,
+    remotePollMs: 25,
+    fetchImpl: async () => {
+      calls++;
+      return {
+        ok: true,
+        json: async () => ({ ok: true, running, runningCount: running ? 1 : 0, updatedAt: now })
+      };
+    }
+  });
+  try {
+    adapter.setActivitySource('remote', 'http://hol-15miko2:18765/status');
+    await new Promise(resolve => setTimeout(resolve, 60));
+    const beforePause = calls;
+    assert.ok(beforePause >= 2);
+
+    adapter.setPaused(true);
+    const pausedCalls = calls;
+    await new Promise(resolve => setTimeout(resolve, 90));
+    assert.equal(calls, pausedCalls);
+
+    running = true;
+    adapter.setPaused(false);
+    await new Promise(resolve => setTimeout(resolve, 40));
+    assert.ok(calls > pausedCalls);
+    assert.equal(adapter.snapshot().state, 'thinking');
   } finally {
     adapter.stop();
     rmSync(dir, { recursive: true, force: true });

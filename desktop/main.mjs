@@ -453,6 +453,7 @@ async function start() {
   function setSystemPaused(paused) {
     if (systemPaused === paused || exiting) return;
     systemPaused = paused;
+    source.setPaused?.(paused);
     syncInputTimer();
     if (!windowsReady) return;
     if (!paused) update();
