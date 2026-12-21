@@ -3307,7 +3307,8 @@ test('unified configuration migrates legacy files once and preserves all eight v
     side: 'right', scale: 1.2, skin: 'auto', claudeSkin: 'auto', characterMode: 'auto', defaultCharacter: 'gemini',
     quotaSelection: 'claude:weekly', contextRingMode: 'percent',
     showSidecarDesktopControls: true, showSidecarContextCard: true, showSidecarQuotaCard: false, showAllModelQuotas: false,
-    checkUpdates: true, autoMode: true, autoStartDesktop: false, pinned: null, revision: 1,
+    checkUpdates: true, autoMode: true, autoStartDesktop: false, pinned: null,
+    activitySource: 'local', remoteActivityUrl: 'http://hol-15miko2:18765/status', revision: 1,
     weeklyQuotaSegmentMode: 'schedule', weeklyQuotaDays: [1, 2, 3, 4, 5, 6, 0], weeklyQuotaSegments: 7
   });
   assert.equal(readPresentation(oldPresentation).showPet, false);
