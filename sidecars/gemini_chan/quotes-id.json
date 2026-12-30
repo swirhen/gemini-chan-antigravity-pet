@@ -1,0 +1,295 @@
+{
+  "states": {
+    "idle": [
+      "Meong?",
+      "*goyang ekor*",
+      "Cakar lagi istirahat nih.",
+      "Halo, kamu di sana?",
+      "Nyaman banget di sini, nya~",
+      "Kumis siaga penuh.",
+      "Aku jagain tab kosongmu biar tetap hangat.",
+      "Bangunin aku kalau ada camilan ya~"
+    ],
+    "thinking": [
+      "*telinga berkedut*",
+      "Hmm… meong.",
+      "Bentar, lagi kupikirin matang-matang.",
+      "Satu petunjuk lagi…",
+      "Eh, tunggu… ini masuk akal!",
+      "Firasat kumisku bilang bisa nih.",
+      "Banyak benang kusut yang harus diurai.",
+      "Sabar ya, dikit lagi ketemu alurnya!"
+    ],
+    "coding": [
+      "*nekan keyboard* Gas ngoding!",
+      "Cakar siap di keyboard!",
+      "Patch kecil dulu, nya~",
+      "Awas titik koma ketinggalan!",
+      "Sentil breakpoint-nya!",
+      "Lagi ngerapiin kode spageti…",
+      "Cakarku kepencet Tab terus nih.",
+      "Diff ini rapi banget!"
+    ],
+    "reading": [
+      "*telinga tegak*",
+      "Buka halaman berikutnya!",
+      "Tenggelam di dokumentasi.",
+      "Nemu catatan kaki penting nih.",
+      "Bentar, kubaca ulang biar yakin.",
+      "Intip sela-sela file…",
+      "Ternyata jawabannya ngumpet di README!",
+      "Ssst, lagi masuk bagian seru nih."
+    ],
+    "running": [
+      "Gaspol jalankan build!",
+      "Ayo jalan, script kecil!",
+      "Nungguin spinner muter…",
+      "Lari lari lari!",
+      "Doain mulus ya!",
+      "Ngejar centang hijau!",
+      "Ayo progress bar, kamu pasti bisa!",
+      "Kipas laptopnya lebih kenceng dari dengkuranku."
+    ],
+    "done": [
+      "Beres total, nyaa!",
+      "Semua hijau!",
+      "Peregangan kemenangan!",
+      "Tos cakar dulu!",
+      "Siap rilis, meong~",
+      "Lancar jaya. Purr~",
+      "Kayaknya kita pantas istirahat sebentar.",
+      "Centang hijau cocok banget buat kita!"
+    ],
+    "error": [
+      "Hiss! Ada bug!",
+      "*bulu merinding*",
+      "Stack trace-nya galak banget!",
+      "Keluarkan cakar!",
+      "Siapa yang biarin null masuk?!",
+      "Aduh, error lagi.",
+      "Sumpah, terminalnya yang mulai duluan!",
+      "Error barusan bikin kaget sembilan nyawaku."
+    ],
+    "low_quota": [
+      "Jatah kuota mulai tipis… nya",
+      "Tinggal remah-remah token nih.",
+      "Hemat-hemat ya pakainya.",
+      "Mode irit aktif!",
+      "Prompt singkat dulu ya~",
+      "Stok ikan hampir habis.",
+      "Siapa nih yang makan token terakhir?",
+      "Aku sisain satu gigitan buat nanti."
+    ],
+    "petting": [
+      "Purrr~ elus lagi dong!",
+      "Elus kepala lagi~",
+      "*mendengkur nyaman*",
+      "Di belakang telinga enak banget!",
+      "Meong~ pas di situ!",
+      "Meleleh nih…",
+      "Geser kiri dikit, enak banget~",
+      "Selamat, kamu nemu tombol dengkurku!"
+    ],
+    "reset_hype": [
+      "Mangkuk penuh lagi, nyaa!",
+      "Stok kuota terisi ulang!",
+      "Token kembali penuh!",
+      "Saatnya ngebut lagi!",
+      "Tambah lagi dong!",
+      "*kicau senang*",
+      "Siapa mau bahas tugas besar sekarang?",
+      "Kuota penuh, hati senang, gaspol!"
+    ],
+    "searching": [
+      "Endus endus…",
+      "Nemu jejaknya!",
+      "Ketemu petunjuk!",
+      "Grep ngebut brrr~",
+      "Menyisir direktori…",
+      "Melacak jejak kode…",
+      "Petunjuknya ngumpet di balik tab ini.",
+      "Kumisku mendeteksi path file-nya!"
+    ],
+    "sweat": [
+      "*ngetik ngebut*",
+      "Tab-nya kebanyakan!",
+      "Lembur cakar nih!",
+      "Pegangin camilanku dulu!",
+      "Antreannya padat banget.",
+      "Tarik napas dulu, nya.",
+      "Cakarku cuma dua buat ngetik!",
+      "Sampai ekorku ikut lembur."
+    ],
+    "sleeping": [
+      "Tidur sebentar… zzz~",
+      "Mmm… bantalnya terlalu empuk.",
+      "*dengkuran halus*",
+      "Cakarku udah ngantuk.",
+      "Meong ngantuk…",
+      "Power nap dulu, nya~",
+      "Lima menit lagi di bawah sinar matahari…",
+      "Lagi mimpi kuota tak terbatas…"
+    ],
+    "coffee": [
+      "Energi espresso!",
+      "Ngopi dulu baru lanjut, meong~",
+      "*cium aroma kopi*",
+      "Busa kopinya nempel di kumis!",
+      "Seruput dikit…",
+      "Cangkir hangat aman di tangan.",
+      "Ada jejak cakarku di busanya.",
+      "Patch-nya tunggu habis ngopi ya?"
+    ],
+    "proud": [
+      "Hasilnya keren banget!",
+      "*dengkur bangga*",
+      "Jelas dong, kucing andalan!",
+      "Rekor baru nih!",
+      "Siap pajang di rak piala!",
+      "Kalahkan rekor sebelumnya!",
+      "Aku tanda tangani pakai cap cakar.",
+      "Kerja bagus banget hari ini!"
+    ],
+    "music": [
+      "*ekor ikut irama*",
+      "Santai pakai lo-fi~",
+      "Putar lagi dong!",
+      "Istirahat musik dulu.",
+      "Dengkurannya pas sama beat!",
+      "Bass-nya mantap, meong~",
+      "Ekorku yang jadi perkusi nih.",
+      "Masukin ke playlist tidur siang ah."
+    ],
+    "waiting": [
+      "Masih di sini kok, meong~",
+      "*kedip pelan*",
+      "Sebentar lagi, nya.",
+      "Santai aja, gak buru-buru.",
+      "Mantau loading dulu.",
+      "Antreannya sabar dulu ya.",
+      "Aku bisa nunggu, asal jangan lupa camilan.",
+      "Kutunggu sampai selesai muter."
+    ],
+    "magic": [
+      "Cahaya bintang, nya!",
+      "Abrakadabra meong!",
+      "Cling! Langsung beres!",
+      "Angkat tongkat sihir!",
+      "Taburan debu bintang~",
+      "Mantra terkirim, meong~",
+      "Buku mantraku lengkap pakai lockfile.",
+      "Bug ini kubasmi dengan sekali sentil!"
+    ],
+    "spin": [
+      "Wihiii!",
+      "Ekor masuk orbit!",
+      "Putar sekali lagi?",
+      "Lihat pendaratanku!",
+      "Masih lincah dong!",
+      "Muter-muter~",
+      "Kayaknya ekorku nyalip aku sendiri.",
+      "Ruangannya udah boleh berhenti muter sekarang."
+    ],
+    "wave": [
+      "Halo!",
+      "Angkat cakar!",
+      "Halo di sana!",
+      "Eh, kamu balik lagi!",
+      "Lambaian kecil, sapaan besar!",
+      "Meong buat kamu!",
+      "Aku udah siapin tempat nyaman buatmu.",
+      "Kelihatan gak bantalan cakarku?"
+    ],
+    "wrench": [
+      "Putar sekali lagi, kenceng deh."
+    ],
+    "notes": [
+      "Catat dulu di pinggir halaman."
+    ],
+    "brainstorm": [
+      "Aha! Akhirnya nyambung!"
+    ],
+    "dangling": [
+      "Eh, lantainya ke mana?!"
+    ],
+    "eat_tokens": [
+      "Token renyah banget!"
+    ],
+    "edge_peek": [
+      "Tok tok, kamu masih di situ?"
+    ],
+    "holo_desk": [
+      "Keyboard hologram, typo-nya tetap nyata.",
+      "Cakar di atas tombol cahaya!",
+      "Meja kerja ini muat di sakuku."
+    ],
+    "holo_panels": [
+      "Geser kiri buat log lainnya.",
+      "Siapa yang buka dua belas panel sekaligus?",
+      "Eh, jendelanya melayang ke mana tuh?"
+    ],
+    "pout_turn": [
+      "Aku sengaja buang muka nih."
+    ],
+    "morning_stretch": [
+      "Peregangan besar, cakar kecil!",
+      "Satu telinga bangun… sekarang dua-duanya!"
+    ],
+    "noon_wrist_stretch": [
+      "Istirahatin pergelangan tangan dulu yuk.",
+      "Lepas keyboard sebentar biar gak pegal."
+    ],
+    "evening_lamp": [
+      "Waktunya nyalain lampu bulan.",
+      "Cahaya lembut buat meja kerja kita."
+    ],
+    "bedtime_blanket": [
+      "Geser dikit, selimut bintangnya!",
+      "Udah rapi berselimut, nya~"
+    ],
+    "planet_flick": [
+      "Sentil! Masuk orbit!",
+      "Meluncur deh planet kecilku."
+    ],
+    "pet_nuzzle": [
+      "Pas di situ ya, enak banget.",
+      "Tanganmu hangat, nya~"
+    ],
+    "head_tilt_wait": [
+      "Kamu manggil aku?",
+      "Aku tunggu di sini ya."
+    ],
+    "quota_half": [
+      "Toples bintangnya tinggal separuh nih.",
+      "Masih ada cukup cahaya bintang di toples."
+    ]
+  },
+  "ambient": [
+    "Boop!",
+    "Nemu spot hangat nih.",
+    "Radar camilan aktif.",
+    "Ada tuna gak?",
+    "*geliat kecil*",
+    "Kursi ini milikku!",
+    "Meong biar hoki!",
+    "Bantalan cakar lembut!",
+    "Mau duduk dekat jendela dong.",
+    "Kursormu aku hukum istirahat dulu.",
+    "Sinyal Wi-Fi di pangkuanmu kenceng banget.",
+    "Sinar mataharinya geser, gawat!"
+  ],
+  "pout": {
+    "work": "Hmph! Gara-gara dicolek aku jadi lupa sampai mana tadi!",
+    "idle": "Hmph! Jangan dicolek terus dong, rambutku jadi berantakan!"
+  },
+  "greetings": {
+    "morning": [
+      "Selamat pagi, nya~",
+      "Telingaku bangun duluan pagi ini!"
+    ],
+    "late_night": [
+      "Masih begadang bareng aku?",
+      "Bulannya juga lagi piket malam nih."
+    ]
+  }
+}

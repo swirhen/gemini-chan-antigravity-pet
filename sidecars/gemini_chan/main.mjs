@@ -16,7 +16,7 @@ import { SidecarApp, Response } from 'sidecar_sdk';
 import { findAppDataDirs, findHostAppDataDir, modelSlug } from '../../scripts/context-engine.mjs';
 import { createCycleApiValueReader, matchesPoolFamily } from '../../scripts/api-value.mjs';
 import {
-  claimAutoStartAttempt, claimRoutineGreeting, clearAutoStartDismissed, countRunningHookSessions, customQuotesPath, detectHostElementPalette, hookStatePath, quotaRefreshPath, quotaSnapshotPath,
+  claimAutoStartAttempt, claimRoutineGreeting, clearAutoStartDismissed, countRunningHookSessions, customQuotesPath, detectHostElementPalette, detectHostThemePalettes, hookStatePath, quotaRefreshPath, quotaSnapshotPath,
   isConversationId, desktopMask, desktopRuntimeDir, desktopToyPath, displayKeys,
   readActiveConversation, readContextSnapshot, readHookState, readParallelDuet, readUnifiedConfig, recordDesktopHost, reportVisibleConversation,
   readJson, readRegularText, setUnifiedConfig, settingsPath, sidecarPosePath, toggleDesktopMask, withFileLock, writeAtomic, writeContextSnapshot, writeJson
@@ -32,6 +32,7 @@ import { formatCountdown, formatPercent, weeklyQuotaMeter } from './quota-format
 import { boundQuotaTier, emptyQuota, exhaustedQuotaFamilies, freshQuota, quotaGroups, quotaPool, quotaRefreshIntervalMs, quotaSignals } from './quota.mjs';
 import { fetchAgyQuota } from './quota-client.mjs';
 import { createUpdateChecker } from './update-checker.mjs';
+import { createUpdateInstaller } from './update-installer.mjs';
 
 try {
   const runtimeDir = dirname(desktopRuntimeDir);
@@ -51,13 +52,16 @@ if (process.platform === 'win32') {
 
 const app = new SidecarApp();
 const updates = createUpdateChecker();
+let updateInstaller;
 const readConfig = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const actions = readConfig('./actions.json');
 const builtInQuotes = readConfig('./quotes.json');
 const localizedQuotes = {
   zh: readConfig('./quotes-zh.json'),
   'zh-TW': readConfig('./quotes-zh-TW.json'),
-  ja: readConfig('./quotes-ja.json')
+  ja: readConfig('./quotes-ja.json'),
+  ko: readConfig('./quotes-ko.json'),
+  id: readConfig('./quotes-id.json')
 };
 const actionIds = actions.map(action => action.id);
 const availableActionIds = new Set(actionIds);
@@ -93,6 +97,10 @@ const oneShotIds = new Set(actions.filter(action => action.oneShot).map(action =
 const desktopLog = createLogger(join(dirname(desktopRuntimeDir), 'desktop.log'));
 const desktopPet = createDesktopController(fileURLToPath(new URL('../../desktop/', import.meta.url)),
   { hostPid: process.ppid, onError: desktopLog });
+updateInstaller = createUpdateInstaller({
+  readAvailable: () => updates.available(true),
+  onBeforeApply: process.platform === 'win32' ? () => desktopPet.ensureStopped() : undefined
+});
 let desktopTransition = 0;
 let desktopHint = '';
 let desktopTarget;
@@ -446,6 +454,7 @@ function snapshot(data, now = Date.now(), announceEvents = true, context) {
     lastPublishedPoseAt = now;
     try { writeJson(sidecarPosePath, { characterId, actionId: state, at: now }); } catch {}
   }
+  const updateInstall = presentation.checkUpdates ? updateInstaller?.status() : null;
   return {
     state, work, pinned, petCount, sleepyTapCount, settings, activeCount,
     action: activeAssets.byId.get(state) ?? activeAssets.byId.get('idle'),
@@ -458,8 +467,9 @@ function snapshot(data, now = Date.now(), announceEvents = true, context) {
     exhaustedDuetFamilies: exhaustedQuotaFamilies(currentQuota, now),
     fallbackFrame: activeAssets.fallbackFrame, conversationId: conversation, noticeStream,
     notice: bubbles.notice?.expiresAt > now ? bubbles.notice : null,
-    language, display: presentation, hostPalette: detectHostElementPalette(), completion, showContext: presentation.showSidecarContextCard,
+    language, display: presentation, hostPalette: detectHostElementPalette(), hostThemePalettes: detectHostThemePalettes(), completion, showContext: presentation.showSidecarContextCard,
     update: updates.available(presentation.checkUpdates),
+    ...(updateInstall ? { updateInstall } : {}),
     context,
     apiValue, activeProvider,
     apiCycleId,
@@ -600,6 +610,7 @@ function saveShared(data, patch) {
 }
 
 app.api('/api/updates/check', async () => jsonResponse(await updates.check(true)), 'POST');
+app.api('/api/updates/install', async data => jsonResponse(await updateInstaller.install(data?.version)), 'POST');
 app.api('/api/updates/dismiss', data => {
   if (!updates.dismiss(data?.version)) return jsonResponse({ error: 'Could not save the dismissal.' }, 409);
   return snapshot(data);

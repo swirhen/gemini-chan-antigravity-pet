@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <strong>Tiếng Việt</strong>
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <strong>Tiếng Việt</strong>
 </p>
 
 <p align="center">
@@ -37,10 +37,10 @@
 - **Bộ đôi vòng tròn Hạn mức Mô hình (Quota) & Ngữ cảnh (CTX) thời gian thực.** Theo dõi hạn mức tuần & 5 giờ của nhóm mô hình Gemini cũng như Claude/GPT song song với mức sử dụng ngữ cảnh theo từng cuộc trò chuyện (`đã dùng / giới hạn` & tỷ lệ trúng bộ nhớ đệm cache) mà không tiêu tốn một token nào. Nhấp vào bất kỳ dòng hạn mức nào trong thanh bên để gắn vào vòng Quota trên màn hình, và nhấp vào từng vòng tròn để bật/tắt thẻ chi tiết.
 - **Chia vạch hạn mức tuần và ngưỡng an toàn trong ngày.** Trong thanh bên **Settings → General → Weekly quota segments**, bạn có thể chọn **Weekly days**, **Custom segments**, hoặc **Off**. Chế độ `Weekly days` mặc định chọn đủ 7 ngày trong tuần; hãy bật/tắt những ngày bạn thực sự làm việc để thanh đo và vòng tròn Weekly chia đúng số vạch tương ứng. Vạch mốc hiển thị phần hạn mức nên giữ lại cho những ngày làm việc còn lại trước kỳ làm mới (ngày reset vẫn được tính nếu giờ reset rơi vào 06:00 sáng trở đi theo giờ địa phương). Nhãn **Today** hoặc **Over** sẽ xuất hiện khi mức còn lại chênh lệch ít nhất 5 điểm phần trăm so với ngưỡng chuẩn. `Custom segments` cho phép chia tùy ý từ 2–20 phần.
 - **Chế độ hiển thị linh hoạt (bao gồm chế độ chỉ hiện vòng tròn).** Bật/tắt độc lập **Show Pet**, **Show Quota Ring** và **Show Context Ring**. Kéo thả riêng từng vòng Quota và Context đi bất cứ đâu trên màn hình. Bạn có thể ẩn nhân vật để chỉ giữ lại hai vòng đồng hồ gọn gàng, hoặc ẩn vòng tròn để chỉ giữ lại nhân vật.
-- **Tích hợp sẵn tiếng Anh, 简体中文, 繁體中文 và 日本語.** Đổi ngôn ngữ ngay từ thanh bên hoặc menu chuột phải trên màn hình cho toàn bộ giao diện, menu, thông số chi tiết và kho lời thoại của cả 37 hành động.
+- **Tích hợp sẵn tiếng Anh, 简体中文, 繁體中文, 日本語, 한국어 và Bahasa Indonesia.** Đổi ngôn ngữ ngay từ thanh bên hoặc menu chuột phải trên màn hình cho toàn bộ giao diện, menu, thông số chi tiết và kho lời thoại của cả 37 hành động.
 - **Bong bóng thoại viền cầu vồng tinh tế & âm thanh chuông gió êm dịu.** Bong bóng nền xám đen đồng nhất với viền chuyển sắc Gemini nhẹ nhàng thông báo các cột mốc tác vụ/quota quan trọng mà không gây rối mắt. Âm thanh Web Audio (tùy chọn) phát tiếng chuông gió / đàn marimba dịu tai tương ứng với thao tác xoa đầu, chọc khi đang bận và lúc hoàn thành công việc.
 - **Phản ứng tương tác & đồ chơi trên bàn làm việc.** Xoa đầu khi cô bé đang rảnh, chọc nhẹ lúc cô bé đang làm việc để xem biểu cảm “đang bận code”, hoặc lấy **Cần câu lông vũ (Feather Wand)** / **Cuộn len (Yarn Ball)** ra đùa trên màn hình. Bạn có thể ghim bất kỳ tư thế nào và nhấn **↺ Auto** bất cứ lúc nào để cô bé tiếp tục đồng bộ theo Antigravity.
-- **0 token ngữ cảnh & dễ dàng mở rộng.** Toàn bộ dữ liệu hook, hạn mức và theo dõi ngữ cảnh đều xử lý cục bộ bên ngoài prompt của mô hình. Dễ dàng thêm câu thoại riêng qua `custom-quotes.json` (tiếng Anh, 简体中文, 繁體中文, 日本語) hoặc thêm trạng thái mới trong `actions.json`.
+- **0 token ngữ cảnh & dễ dàng mở rộng.** Toàn bộ dữ liệu hook, hạn mức và theo dõi ngữ cảnh đều xử lý cục bộ bên ngoài prompt của mô hình. Dễ dàng thêm câu thoại riêng qua `custom-quotes.json` (tiếng Anh, 简体中文, 繁體中文, 日本語, 한국어, Bahasa Indonesia) hoặc thêm trạng thái mới trong `actions.json`.
 
 ## Cài đặt nhanh
 
@@ -231,7 +231,7 @@ Tạo tệp `custom-quotes.json` trong `~/.antigravity-gemini-chan/` trên macOS
 }
 ```
 
-Các mục trong `states` và `ambient` gốc sẽ mở rộng kho câu thoại tiếng Anh. Bạn có thể thêm cấu trúc tương tự dưới `languages.zh`, `languages["zh-TW"]` hoặc `languages.ja` cho tiếng Trung giản thể, phồn thể hoặc tiếng Nhật. Cả hai giao diện đều bỏ qua các câu trùng lặp hoặc để trống. Mở lại khung Sidebar hoặc khởi động lại ứng dụng thú cưng nổi để nạp câu thoại mới.
+Các mục trong `states` và `ambient` gốc sẽ mở rộng kho câu thoại tiếng Anh. Bạn có thể thêm cấu trúc tương tự dưới `languages.zh`, `languages["zh-TW"]`, `languages.ja`, `languages.ko` hoặc `languages.id` cho tiếng Trung giản thể, phồn thể, tiếng Nhật, tiếng Hàn hoặc tiếng Indonesia. Cả hai giao diện đều bỏ qua các câu trùng lặp hoặc để trống. Mở lại khung Sidebar hoặc khởi động lại ứng dụng thú cưng nổi để nạp câu thoại mới.
 
 ## Tự thêm trạng thái hoạt ảnh mới
 

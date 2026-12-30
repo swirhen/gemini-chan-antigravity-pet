@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.vi.md">Tiếng Việt</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
 <p align="center">
@@ -37,10 +37,10 @@
 - **Live Model Quota & Context (CTX) dual rings.** Tracks your native Gemini and Claude/GPT weekly & 5-hour quotas alongside live per-conversation context usage (`used / limit` & cache hit rate) with zero token cost. Click any quota row in the sidebar to bind the desktop Quota ring, and click either desktop ring to toggle its detail card.
 - **Weekly quota segments and today’s floor.** In sidebar **Settings → General → Weekly quota segments**, choose **Weekly days**, **Custom segments**, or **Off**. Weekly days starts with all seven days selected. Toggle the days you use, and the bars and desktop Weekly ring will show one segment per selected day. The marker shows what to keep for the selected days still ahead. The reset day counts when the reset is at 6 a.m. or later in your local time. **Today** or **Over** appears when you are at least five percentage points from the floor. Custom segments lets you set 2–20 divisions.
 - **Flexible display modes (including rings-only mode).** Independently toggle **Show Pet**, **Show Quota Ring**, and **Show Context Ring**. Drag the Quota and Context rings independently anywhere on the desktop. Hide the character to keep both rings visible, or hide the rings to keep only the character.
-- **English, 简体中文, 繁體中文, and 日本語 built in.** Switch languages from either the sidebar or desktop menu for full UI, menus, meter details, and all 37 action quote pools.
+- **English, 简体中文, 繁體中文, 日本語, 한국어, and Bahasa Indonesia built in.** Switch languages from either the sidebar or desktop menu for full UI, menus, meter details, and all 37 action quote pools.
 - **Quiet rainbow-glow bubbles & gentle wind-chime SFX.** Unified dark slate bubbles with a soft Gemini rainbow border announce key task/quota moments without spamming your screen. Optional Web Audio SFX play subtle wind-chime / marimba tones tailored to headpats, work pokes, and task completions.
 - **Interactive reactions & desk toys.** Pet her while idle, poke her while she is working for a quick “busy coding” reaction, or pull out a Feather Wand / Yarn Ball on the desktop. Pin any pose and click **↺ Auto** anytime to resume following Antigravity.
-- **Zero prompt context & easy to extend.** All hook, quota, and context tracking stay local and out of your model prompt. Add custom quotes via `custom-quotes.json` (English, 简体中文, 繁體中文, 日本語) or add new actions in `actions.json`.
+- **Zero prompt context & easy to extend.** All hook, quota, and context tracking stay local and out of your model prompt. Add custom quotes via `custom-quotes.json` (English, 简体中文, 繁體中文, 日本語, 한국어, Bahasa Indonesia) or add new actions in `actions.json`.
 
 ## Quick Install
 
@@ -98,7 +98,7 @@ The scripts copy the native plugin to `~/.gemini/config/plugins/gemini-chan/` on
 
 Gemini-chan checks the public GitHub Releases API for a newer stable version. This read-only request uses zero credentials, and the shared local cache limits automatic checks to once every 24 hours. Use **Settings → Sidebar → Check for updates** to turn off automatic checks and hide the banner. **Check now** bypasses the cache, including when automatic checks are off.
 
-The banner lets you copy the update command, open the release notes, or ignore the displayed version until a higher version is released. On Windows, run the copied command in PowerShell from the original repository checkout.
+The banner lets you click **Update now** to download and install the matching GitHub Release package in the background (then restart Antigravity to apply), copy the update command as a fallback, open the release notes, or ignore the displayed version until a higher version is released. On Windows, you can also run the copied command in PowerShell from the original repository checkout.
 
 ### Troubleshooting
 
@@ -240,7 +240,7 @@ Create `custom-quotes.json` in `~/.antigravity-gemini-chan/` on macOS or Linux, 
 }
 ```
 
-The original `states` and `ambient` entries extend the English pools. Add the same shape under `languages.zh`, `languages["zh-TW"]`, or `languages.ja` for Simplified Chinese, Traditional Chinese, or Japanese lines. Both views skip duplicates and blank entries. Reopen the pane or restart the desktop app to load your edits.
+The original `states` and `ambient` entries extend the English pools. Add the same shape under `languages.zh`, `languages["zh-TW"]`, `languages.ja`, `languages.ko`, or `languages.id` for Simplified Chinese, Traditional Chinese, Japanese, Korean, or Indonesian lines. Both views skip duplicates and blank entries. Reopen the pane or restart the desktop app to load your edits.
 
 ## Adding Your Own States
 

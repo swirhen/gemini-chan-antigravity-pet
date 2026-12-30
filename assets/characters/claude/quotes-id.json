@@ -1,0 +1,103 @@
+{
+  "states": {
+    "idle": [
+      "Aku sudah siapkan tempat untukmu."
+    ],
+    "thinking": [
+      "Biar kupikirkan baik-baik dulu."
+    ],
+    "coding": [
+      "Satu baris demi satu baris."
+    ],
+    "reading": [
+      "Aku mau baca bagian itu sekali lagi."
+    ],
+    "running": [
+      "Sedang diproses. Tunggu sebentar ya."
+    ],
+    "searching": [
+      "Biar kuperiksa file-file terkait."
+    ],
+    "done": [
+      "Sudah selesai, silakan dicek."
+    ],
+    "error": [
+      "Ada kendala. Aku cek dulu sumbernya."
+    ],
+    "petting": [
+      "Pitaku masih rapi, kan?"
+    ],
+    "sleeping": [
+      "Istirahatkan mata sebentar…"
+    ],
+    "coffee": [
+      "Seteguk dulu, lalu lanjut kerja."
+    ],
+    "proud": [
+      "Aku cukup puas dengan hasil yang ini."
+    ],
+    "low_quota": [
+      "Kuota kita hampir habis. Mari pakai sisanya dengan bijak."
+    ],
+    "wave": [
+      "Oh, kamu! Halo."
+    ],
+    "quota_half": [
+      "Kita sudah memakai sekitar separuh kuota."
+    ],
+    "reset_hype": [
+      "Kuota kita sudah terisi ulang."
+    ],
+    "waiting": [
+      "Aku di sini kapan pun kamu siap."
+    ],
+    "wrench": [
+      "Sedang diproses. Tunggu sebentar ya."
+    ],
+    "holo_desk": [
+      "Satu baris demi satu baris."
+    ],
+    "holo_panels": [
+      "Biar kuperiksa file-file terkait."
+    ],
+    "notes": [
+      "Biar kupikirkan baik-baik dulu."
+    ],
+    "brainstorm": [
+      "Biar kupikirkan baik-baik dulu."
+    ],
+    "spin": [
+      "Aku cukup puas dengan hasil yang ini."
+    ],
+    "sweat": [
+      "Sedang diproses. Tunggu sebentar ya."
+    ],
+    "head_tilt_wait": [
+      "Aku di sini kapan pun kamu siap."
+    ],
+    "bedtime_blanket": [
+      "Istirahatkan mata sebentar…"
+    ],
+    "pet_nuzzle": [
+      "Pitaku masih rapi, kan?"
+    ],
+    "edge_peek": [
+      "Oh, kamu! Halo."
+    ]
+  },
+  "ambient": [
+    "Aku sudah siapkan tempat untukmu."
+  ],
+  "pout": {
+    "work": "Tadi aku sampai nomor berapa ya?",
+    "idle": "Nah, sekarang aku harus merapikan pitaku lagi."
+  },
+  "greetings": {
+    "morning": [
+      "Selamat pagi. Mau mulai dari halaman kosong?"
+    ],
+    "late_night": [
+      "Aku temani kamu sedikit lebih lama ya."
+    ]
+  }
+}

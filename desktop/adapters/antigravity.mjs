@@ -17,7 +17,7 @@ export const characterPack = {
   name: 'Gemini-chan',
   actionsPath: join(root, 'sidecars/gemini_chan/actions.json'),
   quotesPath: join(root, 'sidecars/gemini_chan/quotes.json'),
-  localizedQuotesPaths: Object.fromEntries(['zh', 'zh-TW', 'ja'].map(language => [
+  localizedQuotesPaths: Object.fromEntries(['zh', 'zh-TW', 'ja', 'ko', 'id'].map(language => [
     language, join(root, 'sidecars/gemini_chan', 'quotes-' + language + '.json')
   ])),
   framesDir: join(root, 'assets/states'),
